@@ -43,21 +43,24 @@ export class SteamService {
       return input;
     }
 
-    const profileMatch = input.match(/steamcommunity\.com\/profiles\/(\d{17})/i);
+    const profileMatch = /steamcommunity\.com\/profiles\/(\d{17})/i.exec(input);
     if (profileMatch) {
       return profileMatch[1];
     }
 
-    const vanityMatch = input.match(/steamcommunity\.com\/id\/([^/?#]+)/i);
+    const vanityMatch = /steamcommunity\.com\/id\/([^/?#]+)/i.exec(input);
     const vanityName = vanityMatch ? vanityMatch[1] : input;
 
     const apiKey = this.getApiKey();
 
     try {
       const { data } = await firstValueFrom(
-        this.httpService.get(`${STEAM_API_BASE}/ISteamUser/ResolveVanityURL/v1/`, {
-          params: { key: apiKey, vanityurl: vanityName },
-        }),
+        this.httpService.get(
+          `${STEAM_API_BASE}/ISteamUser/ResolveVanityURL/v1/`,
+          {
+            params: { key: apiKey, vanityurl: vanityName },
+          },
+        ),
       );
 
       if (data?.response?.success !== 1 || !data?.response?.steamid) {
