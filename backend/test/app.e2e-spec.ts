@@ -37,23 +37,27 @@ describe('GameVault API (e2e)', () => {
   let currentSteamPlaytime = 120;
 
   const mockSteamService = {
-    resolveSteamId: jest.fn(async () => fakeSteamId),
-    getPlayerSummary: jest.fn(async (steamId: string) => ({
-      steamId,
-      personaName: 'TesterSteam',
-      avatarUrl: 'https://avatars.steamstatic.com/e2e.jpg',
-      profileUrl: `https://steamcommunity.com/profiles/${steamId}`,
-      communityVisibilityState: 3,
-    })),
-    getOwnedGames: jest.fn(async () => [
-      {
-        appId: steamAppId,
-        title: `E2E Steam Game ${runId}`,
-        playtimeMinutes: currentSteamPlaytime,
-        coverUrl: `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${steamAppId}/header.jpg`,
-        iconUrl: null,
-      },
-    ]),
+    resolveSteamId: jest.fn(() => Promise.resolve(fakeSteamId)),
+    getPlayerSummary: jest.fn((steamId: string) =>
+      Promise.resolve({
+        steamId,
+        personaName: 'TesterSteam',
+        avatarUrl: 'https://avatars.steamstatic.com/e2e.jpg',
+        profileUrl: `https://steamcommunity.com/profiles/${steamId}`,
+        communityVisibilityState: 3,
+      }),
+    ),
+    getOwnedGames: jest.fn(() =>
+      Promise.resolve([
+        {
+          appId: steamAppId,
+          title: `E2E Steam Game ${runId}`,
+          playtimeMinutes: currentSteamPlaytime,
+          coverUrl: `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${steamAppId}/header.jpg`,
+          iconUrl: null,
+        },
+      ]),
+    ),
   };
 
   beforeAll(async () => {
