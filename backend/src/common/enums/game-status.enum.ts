@@ -1,0 +1,6 @@
+export enum GameStatus {
+  BACKLOG = 'BACKLOG',
+  PLAYING = 'PLAYING',
+  COMPLETED = 'COMPLETED',
+  DROPPED = 'DROPPED',
+}
