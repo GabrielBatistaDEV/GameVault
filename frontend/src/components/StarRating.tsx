@@ -10,7 +10,7 @@ export function StarRating({
   value,
   onChange,
   size = 18,
-}: StarRatingProps) {
+}: Readonly<StarRatingProps>) {
   const interactive = Boolean(onChange);
 
   return (

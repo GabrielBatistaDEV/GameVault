@@ -1,9 +1,9 @@
 import { FormEvent, useState } from 'react';
-import { X } from 'lucide-react';
 import { getApiErrorMessage } from '../api/http';
 import { AddManualPayload } from '../api/library.api';
 import { GAME_STATUS_LABELS, GameStatus } from '../types';
 import { parseHoursInputToMinutes } from '../utils/playtime';
+import { Modal } from './Modal';
 import { StarRating } from './StarRating';
 
 interface AddManualGameModalProps {
@@ -16,7 +16,7 @@ const STATUSES: GameStatus[] = ['BACKLOG', 'PLAYING', 'COMPLETED', 'DROPPED'];
 export function AddManualGameModal({
   onClose,
   onCreate,
-}: AddManualGameModalProps) {
+}: Readonly<AddManualGameModalProps>) {
   const [title, setTitle] = useState('');
   const [coverUrl, setCoverUrl] = useState('');
   const [status, setStatus] = useState<GameStatus>('BACKLOG');
@@ -56,20 +56,12 @@ export function AddManualGameModal({
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header">
-          <h2>Adicionar Jogo Manualmente</h2>
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            onClick={onClose}
-          >
-            <X size={16} />
-          </button>
-        </div>
-
-        <form className="modal-form" onSubmit={handleSubmit}>
+    <Modal
+      title="Adicionar Jogo Manualmente"
+      titleId="add-manual-modal-title"
+      onClose={onClose}
+    >
+      <form className="modal-form" onSubmit={handleSubmit}>
           {error && <div className="alert alert-error">{error}</div>}
 
           <div className="field">
@@ -114,7 +106,7 @@ export function AddManualGameModal({
           </div>
 
           <div className="field">
-            <label>Nota (opcional, 1 a 5 estrelas)</label>
+            <span className="field-label">Nota (opcional, 1 a 5 estrelas)</span>
             <StarRating value={rating} onChange={setRating} size={24} />
           </div>
 
@@ -151,8 +143,7 @@ export function AddManualGameModal({
               {saving ? 'Adicionando...' : 'Adicionar Jogo'}
             </button>
           </div>
-        </form>
-      </div>
-    </div>
+      </form>
+    </Modal>
   );
 }

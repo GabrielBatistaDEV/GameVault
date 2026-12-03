@@ -15,9 +15,10 @@ spec:
       labels:
         app: gamevault-frontend
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: frontend
-          image: gabrieltab/gamevault-frontend:latest
+          image: gabrieltab/gamevault-frontend:1.0.0
           imagePullPolicy: Always
           ports:
             - containerPort: 80
@@ -37,6 +38,8 @@ spec:
             requests:
               cpu: "50m"
               memory: "64Mi"
+              ephemeral-storage: "64Mi"
             limits:
               cpu: "250m"
               memory: "128Mi"
+              ephemeral-storage: "256Mi"

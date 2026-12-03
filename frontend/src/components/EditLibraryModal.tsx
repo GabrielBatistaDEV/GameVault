@@ -1,5 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { FormEvent, useState } from 'react';
 import { getApiErrorMessage } from '../api/http';
 import { UpdateLibraryPayload } from '../api/library.api';
 import { GAME_STATUS_LABELS, GameStatus, UserGame } from '../types';
@@ -7,6 +6,7 @@ import {
   minutesToHoursValue,
   parseHoursInputToMinutes,
 } from '../utils/playtime';
+import { Modal } from './Modal';
 import { StarRating } from './StarRating';
 
 interface EditLibraryModalProps {
@@ -30,16 +30,6 @@ export function EditLibraryModal({
   );
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -69,32 +59,12 @@ export function EditLibraryModal({
   };
 
   return (
-    <div className="modal-backdrop">
-      <button
-        type="button"
-        className="modal-backdrop-btn"
-        aria-label="Fechar modal"
-        tabIndex={-1}
-        onClick={onClose}
-      />
-      <dialog
-        open
-        className="modal-card"
-        aria-labelledby="edit-modal-title"
-      >
-        <div className="modal-header">
-          <h2 id="edit-modal-title">{entry.game.title}</h2>
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            aria-label="Fechar modal"
-            onClick={onClose}
-          >
-            <X size={16} />
-          </button>
-        </div>
-
-        <form className="modal-form" onSubmit={handleSubmit}>
+    <Modal
+      title={entry.game.title}
+      titleId="edit-modal-title"
+      onClose={onClose}
+    >
+      <form className="modal-form" onSubmit={handleSubmit}>
           {error && <div className="alert alert-error">{error}</div>}
 
           <div className="field">
@@ -156,8 +126,7 @@ export function EditLibraryModal({
               {saving ? 'Salvando...' : 'Salvar Alterações'}
             </button>
           </div>
-        </form>
-      </dialog>
-    </div>
+      </form>
+    </Modal>
   );
 }
