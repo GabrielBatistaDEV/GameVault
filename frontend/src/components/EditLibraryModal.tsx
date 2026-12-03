@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { getApiErrorMessage } from '../api/http';
 import { UpdateLibraryPayload } from '../api/library.api';
@@ -21,7 +21,7 @@ export function EditLibraryModal({
   entry,
   onClose,
   onSave,
-}: EditLibraryModalProps) {
+}: Readonly<EditLibraryModalProps>) {
   const [status, setStatus] = useState<GameStatus>(entry.status);
   const [rating, setRating] = useState<number | null>(entry.rating);
   const [review, setReview] = useState<string>(entry.review ?? '');
@@ -30,6 +30,16 @@ export function EditLibraryModal({
   );
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -59,13 +69,25 @@ export function EditLibraryModal({
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+    <div className="modal-backdrop">
+      <button
+        type="button"
+        className="modal-backdrop-btn"
+        aria-label="Fechar modal"
+        tabIndex={-1}
+        onClick={onClose}
+      />
+      <dialog
+        open
+        className="modal-card"
+        aria-labelledby="edit-modal-title"
+      >
         <div className="modal-header">
-          <h2>{entry.game.title}</h2>
+          <h2 id="edit-modal-title">{entry.game.title}</h2>
           <button
             type="button"
             className="btn btn-ghost btn-sm"
+            aria-label="Fechar modal"
             onClick={onClose}
           >
             <X size={16} />
@@ -92,7 +114,7 @@ export function EditLibraryModal({
           </div>
 
           <div className="field">
-            <label>Sua Nota (1 a 5 estrelas)</label>
+            <span className="field-label">Sua Nota (1 a 5 estrelas)</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <StarRating value={rating} onChange={setRating} size={24} />
               <span style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
@@ -135,7 +157,7 @@ export function EditLibraryModal({
             </button>
           </div>
         </form>
-      </div>
+      </dialog>
     </div>
   );
 }
