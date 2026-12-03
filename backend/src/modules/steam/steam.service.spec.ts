@@ -7,8 +7,11 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
-import { of } from 'rxjs';
+import { AxiosError } from 'axios';
+import { of, throwError } from 'rxjs';
 import { SteamService } from './steam.service';
+
+const VALID_FAKE_KEY = '0123456789abcdef0123456789abcdef';
 
 describe('SteamService', () => {
   let steamService: SteamService;
@@ -28,7 +31,7 @@ describe('SteamService', () => {
         {
           provide: ConfigService,
           useValue: {
-            get: jest.fn().mockReturnValue('FAKE_STEAM_KEY'),
+            get: jest.fn().mockReturnValue(VALID_FAKE_KEY),
           },
         },
       ],
@@ -72,7 +75,7 @@ describe('SteamService', () => {
         'https://api.steampowered.com/ISteamUser/ResolveVanityURL/v1/',
         {
           params: {
-            key: 'FAKE_STEAM_KEY',
+            key: VALID_FAKE_KEY,
             vanityurl: 'gabelogannewell',
           },
         },
@@ -103,6 +106,50 @@ describe('SteamService', () => {
       await expect(
         steamService.resolveSteamId('gabelogannewell'),
       ).rejects.toThrow(ServiceUnavailableException);
+    });
+
+    it('deve lançar ServiceUnavailableException quando STEAM_API_KEY tiver formato inválido (ex: URL)', async () => {
+      configService.get.mockReturnValue(
+        'https://steamcommunity.com/profiles/76561199012737491/',
+      );
+
+      await expect(
+        steamService.resolveSteamId('gabelogannewell'),
+      ).rejects.toThrow(ServiceUnavailableException);
+    });
+
+    it('deve lançar ServiceUnavailableException quando a Steam recusar a chave (HTTP 403)', async () => {
+      const axiosError = new AxiosError(
+        'Forbidden',
+        'ERR_BAD_REQUEST',
+        undefined,
+        undefined,
+        { status: 403 } as any,
+      );
+      httpService.get.mockReturnValue(throwError(() => axiosError));
+
+      await expect(
+        steamService.resolveSteamId('gabelogannewell'),
+      ).rejects.toThrow(
+        'STEAM_API_KEY inválida ou recusada pela Steam. Verifique a chave configurada em https://steamcommunity.com/dev/apikey.',
+      );
+    });
+
+    it('deve lançar ServiceUnavailableException quando a Steam aplicar rate limit (HTTP 429)', async () => {
+      const axiosError = new AxiosError(
+        'Too Many Requests',
+        'ERR_BAD_REQUEST',
+        undefined,
+        undefined,
+        { status: 429 } as any,
+      );
+      httpService.get.mockReturnValue(throwError(() => axiosError));
+
+      await expect(
+        steamService.resolveSteamId('gabelogannewell'),
+      ).rejects.toThrow(
+        'A Steam limitou temporariamente as requisições (429). Aguarde alguns instantes e tente novamente.',
+      );
     });
   });
 

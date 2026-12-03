@@ -1,6 +1,7 @@
 import {
   BadGatewayException,
   BadRequestException,
+  HttpException,
   Injectable,
   Logger,
   NotFoundException,
@@ -9,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
+import { isAxiosError } from 'axios';
 import { firstValueFrom } from 'rxjs';
 import { SteamOwnedGame, SteamPlayerSummary } from './steam.types';
 
@@ -30,7 +32,41 @@ export class SteamService {
         'STEAM_API_KEY não configurada no servidor. Configure a variável de ambiente STEAM_API_KEY para usar a integração com a Steam.',
       );
     }
+    if (!/^[a-f0-9]{32}$/i.test(apiKey)) {
+      throw new ServiceUnavailableException(
+        'STEAM_API_KEY inválida no servidor. Informe uma chave de 32 caracteres gerada em https://steamcommunity.com/dev/apikey (não a URL do perfil).',
+      );
+    }
     return apiKey;
+  }
+
+  private handleSteamError(
+    error: unknown,
+    context: string,
+    fallbackMessage: string,
+  ): never {
+    if (error instanceof HttpException) {
+      throw error;
+    }
+
+    if (isAxiosError(error)) {
+      const status = error.response?.status;
+      if (status === 401 || status === 403) {
+        this.logger.warn(`${context}: STEAM_API_KEY recusada (HTTP ${status})`);
+        throw new ServiceUnavailableException(
+          'STEAM_API_KEY inválida ou recusada pela Steam. Verifique a chave configurada em https://steamcommunity.com/dev/apikey.',
+        );
+      }
+      if (status === 429) {
+        this.logger.warn(`${context}: Rate limit da Steam (HTTP 429)`);
+        throw new ServiceUnavailableException(
+          'A Steam limitou temporariamente as requisições (429). Aguarde alguns instantes e tente novamente.',
+        );
+      }
+    }
+
+    this.logger.error(context, error);
+    throw new BadGatewayException(fallbackMessage);
   }
 
   async resolveSteamId(rawInput: string): Promise<string> {
@@ -71,11 +107,9 @@ export class SteamService {
 
       return data.response.steamid;
     } catch (error) {
-      if (error instanceof NotFoundException) {
-        throw error;
-      }
-      this.logger.error('Erro ao resolver Vanity URL na Steam', error);
-      throw new BadGatewayException(
+      this.handleSteamError(
+        error,
+        'Erro ao resolver Vanity URL na Steam',
         'Falha ao consultar o serviço ResolveVanityURL da Steam.',
       );
     }
@@ -110,11 +144,9 @@ export class SteamService {
         communityVisibilityState: player.communityvisibilitystate,
       };
     } catch (error) {
-      if (error instanceof NotFoundException) {
-        throw error;
-      }
-      this.logger.error('Erro ao buscar resumo do jogador na Steam', error);
-      throw new BadGatewayException(
+      this.handleSteamError(
+        error,
+        'Erro ao buscar resumo do jogador na Steam',
         'Falha ao consultar o perfil do jogador na Steam Web API.',
       );
     }
@@ -158,11 +190,9 @@ export class SteamService {
           : null,
       }));
     } catch (error) {
-      if (error instanceof UnprocessableEntityException) {
-        throw error;
-      }
-      this.logger.error('Erro ao buscar jogos da biblioteca Steam', error);
-      throw new BadGatewayException(
+      this.handleSteamError(
+        error,
+        'Erro ao buscar jogos da biblioteca Steam',
         'Falha ao consultar os jogos da Steam Web API.',
       );
     }
