@@ -17,8 +17,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          # Substitua DOCKERHUB_USERNAME pelo seu usuário no Docker Hub
-          image: DOCKERHUB_USERNAME/gamevault-frontend:latest
+          image: gabrieltab/gamevault-frontend:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 80
