@@ -1,6 +1,7 @@
 import {
   GameStatus,
   LibraryResponse,
+  LibrarySortBy,
   SyncSteamResponse,
   UserGame,
 } from '../types';
@@ -10,6 +11,7 @@ export interface LibraryFilters {
   status?: GameStatus | '';
   search?: string;
   minRating?: number | '';
+  sortBy?: LibrarySortBy;
   page?: number;
   limit?: number;
 }
@@ -40,6 +42,7 @@ export const libraryApi = {
     if (filters.status) params.status = filters.status;
     if (filters.search?.trim()) params.search = filters.search.trim();
     if (filters.minRating) params.minRating = filters.minRating;
+    if (filters.sortBy) params.sortBy = filters.sortBy;
 
     const { data } = await http.get<LibraryResponse>('/library', { params });
     return data;

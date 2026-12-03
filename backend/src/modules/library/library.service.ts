@@ -12,7 +12,7 @@ import { GamesService } from '../games/games.service';
 import { SteamService } from '../steam/steam.service';
 import { UsersService } from '../users/users.service';
 import { AddManualGameDto } from './dto/add-manual-game.dto';
-import { LibraryQueryDto } from './dto/library-query.dto';
+import { LibraryQueryDto, LibrarySortBy } from './dto/library-query.dto';
 import { UpdateLibraryEntryDto } from './dto/update-library-entry.dto';
 import { UserGame } from './entities/user-game.entity';
 
@@ -180,7 +180,24 @@ export class LibraryService {
       });
     }
 
-    qb.orderBy('userGame.updatedAt', 'DESC')
+    const sortMap: Record<
+      LibrarySortBy,
+      { column: string; order: 'ASC' | 'DESC' }
+    > = {
+      [LibrarySortBy.RECENT]: { column: 'userGame.updatedAt', order: 'DESC' },
+      [LibrarySortBy.PLAYTIME_DESC]: {
+        column: 'userGame.playtimeMinutes',
+        order: 'DESC',
+      },
+      [LibrarySortBy.PLAYTIME_ASC]: {
+        column: 'userGame.playtimeMinutes',
+        order: 'ASC',
+      },
+    };
+    const sort = sortMap[query.sortBy ?? LibrarySortBy.RECENT];
+
+    qb.orderBy(sort.column, sort.order)
+      .addOrderBy('game.title', 'ASC')
       .skip((page - 1) * limit)
       .take(limit);
 

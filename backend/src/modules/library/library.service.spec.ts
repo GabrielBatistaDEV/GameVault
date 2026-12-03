@@ -7,6 +7,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { GameStatus } from '../../common/enums/game-status.enum';
+import { LibrarySortBy } from './dto/library-query.dto';
 import { Game } from '../games/entities/game.entity';
 import { GamesService } from '../games/games.service';
 import { SteamService } from '../steam/steam.service';
@@ -279,6 +280,7 @@ describe('LibraryService', () => {
         where: jest.fn().mockReturnThis(),
         andWhere: jest.fn().mockReturnThis(),
         orderBy: jest.fn().mockReturnThis(),
+        addOrderBy: jest.fn().mockReturnThis(),
         skip: jest.fn().mockReturnThis(),
         take: jest.fn().mockReturnThis(),
         getManyAndCount: jest.fn().mockResolvedValue([[makeEntry()], 1]),
@@ -323,6 +325,40 @@ describe('LibraryService', () => {
         completed: 4,
         dropped: 1,
       });
+    });
+
+    it('deve ordenar por playtimeMinutes DESC quando sortBy for PLAYTIME_DESC', async () => {
+      const listQb = {
+        leftJoinAndSelect: jest.fn().mockReturnThis(),
+        where: jest.fn().mockReturnThis(),
+        andWhere: jest.fn().mockReturnThis(),
+        orderBy: jest.fn().mockReturnThis(),
+        addOrderBy: jest.fn().mockReturnThis(),
+        skip: jest.fn().mockReturnThis(),
+        take: jest.fn().mockReturnThis(),
+        getManyAndCount: jest.fn().mockResolvedValue([[], 0]),
+      };
+      const summaryQb = {
+        select: jest.fn().mockReturnThis(),
+        addSelect: jest.fn().mockReturnThis(),
+        where: jest.fn().mockReturnThis(),
+        groupBy: jest.fn().mockReturnThis(),
+        getRawMany: jest.fn().mockResolvedValue([]),
+      };
+
+      userGamesRepository.createQueryBuilder
+        .mockReturnValueOnce(listQb as any)
+        .mockReturnValueOnce(summaryQb as any);
+
+      await libraryService.findAllForUser('user-1', {
+        sortBy: LibrarySortBy.PLAYTIME_DESC,
+      });
+
+      expect(listQb.orderBy).toHaveBeenCalledWith(
+        'userGame.playtimeMinutes',
+        'DESC',
+      );
+      expect(listQb.addOrderBy).toHaveBeenCalledWith('game.title', 'ASC');
     });
   });
 });

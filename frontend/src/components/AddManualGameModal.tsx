@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { getApiErrorMessage } from '../api/http';
 import { AddManualPayload } from '../api/library.api';
 import { GAME_STATUS_LABELS, GameStatus } from '../types';
+import { parseHoursInputToMinutes } from '../utils/playtime';
 import { StarRating } from './StarRating';
 
 interface AddManualGameModalProps {
@@ -19,7 +20,7 @@ export function AddManualGameModal({
   const [title, setTitle] = useState('');
   const [coverUrl, setCoverUrl] = useState('');
   const [status, setStatus] = useState<GameStatus>('BACKLOG');
-  const [playtimeMinutes, setPlaytimeMinutes] = useState(0);
+  const [playtimeHours, setPlaytimeHours] = useState<string>('0');
   const [rating, setRating] = useState<number | null>(null);
   const [review, setReview] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -28,6 +29,13 @@ export function AddManualGameModal({
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    const parsedMinutes = parseHoursInputToMinutes(playtimeHours);
+    if (parsedMinutes === null) {
+      setError('Informe uma quantidade de horas válida (ex: 2.5).');
+      return;
+    }
+
     setSaving(true);
 
     try {
@@ -35,7 +43,7 @@ export function AddManualGameModal({
         title: title.trim(),
         coverUrl: coverUrl.trim() || undefined,
         status,
-        playtimeMinutes: Number.isFinite(playtimeMinutes) ? playtimeMinutes : 0,
+        playtimeMinutes: parsedMinutes,
         rating: rating ?? undefined,
         review: review.trim() || undefined,
       });
@@ -111,14 +119,15 @@ export function AddManualGameModal({
           </div>
 
           <div className="field">
-            <label htmlFor="manual-playtime">Tempo jogado (minutos)</label>
+            <label htmlFor="manual-playtime">Tempo jogado (horas)</label>
             <input
               id="manual-playtime"
-              type="number"
-              min={0}
+              type="text"
+              inputMode="decimal"
               className="input"
-              value={playtimeMinutes}
-              onChange={(e) => setPlaytimeMinutes(Number(e.target.value))}
+              placeholder="Ex: 2.5"
+              value={playtimeHours}
+              onChange={(e) => setPlaytimeHours(e.target.value)}
             />
           </div>
 
