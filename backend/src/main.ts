@@ -50,4 +50,4 @@ async function bootstrap() {
   logger.log(`Swagger UI disponível em http://localhost:${port}/api/docs`);
 }
 
-bootstrap();
+void bootstrap();

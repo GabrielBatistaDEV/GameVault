@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { GameStatus } from '../../common/enums/game-status.enum';
 import { Game } from '../games/entities/game.entity';
 import { GamesService } from '../games/games.service';
@@ -44,20 +44,41 @@ export class LibraryService {
 
     const ownedGames = await this.steamService.getOwnedGames(user.steamId);
     const syncedAt = new Date();
+
+    if (ownedGames.length === 0) {
+      return {
+        imported: 0,
+        updated: 0,
+        total: 0,
+        syncedAt,
+      };
+    }
+
+    const gamesByAppId = await this.gamesService.upsertSteamGames(ownedGames);
+    const gameIds = [...gamesByAppId.values()].map((game) => game.id);
+
+    const existingEntries = await this.userGamesRepository.find({
+      where: { userId, gameId: In(gameIds) },
+    });
+    const entriesByGameId = new Map(
+      existingEntries.map((entry) => [entry.gameId, entry]),
+    );
+
+    const toSave = new Set<UserGame>();
     let imported = 0;
     let updated = 0;
 
     for (const steamGame of ownedGames) {
-      const game = await this.gamesService.upsertSteamGame(steamGame);
+      const game = gamesByAppId.get(steamGame.appId);
+      if (!game) {
+        continue;
+      }
 
-      const existingEntry = await this.userGamesRepository.findOne({
-        where: { userId, gameId: game.id },
-      });
-
+      const existingEntry = entriesByGameId.get(game.id);
       if (existingEntry) {
         existingEntry.playtimeMinutes = steamGame.playtimeMinutes;
         existingEntry.lastSyncedAt = syncedAt;
-        await this.userGamesRepository.save(existingEntry);
+        toSave.add(existingEntry);
         updated += 1;
       } else {
         const entry = this.userGamesRepository.create({
@@ -67,9 +88,14 @@ export class LibraryService {
           playtimeMinutes: steamGame.playtimeMinutes,
           lastSyncedAt: syncedAt,
         });
-        await this.userGamesRepository.save(entry);
+        entriesByGameId.set(game.id, entry);
+        toSave.add(entry);
         imported += 1;
       }
+    }
+
+    if (toSave.size > 0) {
+      await this.userGamesRepository.save([...toSave], { chunk: 100 });
     }
 
     return {

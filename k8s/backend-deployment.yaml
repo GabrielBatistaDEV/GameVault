@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gamevault-backend
+  namespace: gamevault
+  labels:
+    app: gamevault-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: gamevault-backend
+  template:
+    metadata:
+      labels:
+        app: gamevault-backend
+    spec:
+      containers:
+        - name: backend
+          # Substitua DOCKERHUB_USERNAME pelo seu usuário no Docker Hub
+          image: DOCKERHUB_USERNAME/gamevault-backend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: gamevault-config
+          env:
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: gamevault-secrets
+                  key: DB_USERNAME
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: gamevault-secrets
+                  key: DB_PASSWORD
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: gamevault-secrets
+                  key: JWT_SECRET
+            - name: STEAM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: gamevault-secrets
+                  key: STEAM_API_KEY
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 20
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
