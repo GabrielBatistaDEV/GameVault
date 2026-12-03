@@ -99,7 +99,7 @@ Em **Settings → Secrets and variables → Actions**, adicione:
 ## Orquestração com Kubernetes (`k8s/`)
 
 1. Copie `k8s/secret.example.yaml` para `k8s/secret.yaml` e preencha suas credenciais.
-2. Substitua `DOCKERHUB_USERNAME` em `k8s/backend-deployment.yaml` e `k8s/frontend-deployment.yaml` pelo seu usuário do Docker Hub.
+2. Caso utilize outro usuário no Docker Hub, atualize a imagem em `k8s/backend-deployment.yaml` e `k8s/frontend-deployment.yaml` (atualmente configuradas para `gabrieltab/gamevault-backend:latest` e `gabrieltab/gamevault-frontend:latest`).
 3. Aplique os manifestos:
    ```powershell
    kubectl apply -f k8s/namespace.yaml

@@ -1,5 +1,7 @@
 export type GameStatus = 'BACKLOG' | 'PLAYING' | 'COMPLETED' | 'DROPPED';
 
+export type LibrarySortBy = 'RECENT' | 'PLAYTIME_DESC' | 'PLAYTIME_ASC';
+
 export const GAME_STATUS_LABELS: Record<GameStatus, string> = {
   BACKLOG: 'Backlog',
   PLAYING: 'Jogando',

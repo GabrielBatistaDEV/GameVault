@@ -1,20 +1,13 @@
 import { useState } from 'react';
 import { Clock, Edit3, Gamepad2, Trash2 } from 'lucide-react';
 import { GAME_STATUS_LABELS, UserGame } from '../types';
+import { formatPlaytime } from '../utils/playtime';
 import { StarRating } from './StarRating';
 
 interface GameCardProps {
   entry: UserGame;
   onEdit: (entry: UserGame) => void;
   onDelete: (entry: UserGame) => void;
-}
-
-function formatPlaytime(minutes: number): string {
-  if (minutes < 60) {
-    return `${minutes} min`;
-  }
-  const hours = minutes / 60;
-  return `${hours >= 10 ? Math.round(hours) : hours.toFixed(1)} h`;
 }
 
 export function GameCard({ entry, onEdit, onDelete }: GameCardProps) {

@@ -438,7 +438,7 @@ textarea {
 /* Filters */
 .filters-bar {
   display: grid;
-  grid-template-columns: 1fr 190px 180px;
+  grid-template-columns: 1fr 170px 160px 210px;
   gap: 12px;
   margin-bottom: 24px;
   background: var(--bg-surface);

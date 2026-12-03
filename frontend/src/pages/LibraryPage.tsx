@@ -15,6 +15,7 @@ import { useAuth } from '../contexts/AuthContext';
 import {
   GAME_STATUS_LABELS,
   GameStatus,
+  LibrarySortBy,
   LibrarySummary,
   UserGame,
 } from '../types';
@@ -37,6 +38,7 @@ export function LibraryPage() {
 
   const [statusFilter, setStatusFilter] = useState<GameStatus | ''>('');
   const [minRating, setMinRating] = useState<number | ''>('');
+  const [sortBy, setSortBy] = useState<LibrarySortBy>('RECENT');
   const [search, setSearch] = useState('');
 
   const [loading, setLoading] = useState(true);
@@ -54,6 +56,7 @@ export function LibraryPage() {
       const res = await libraryApi.list({
         status: statusFilter,
         minRating,
+        sortBy,
         search,
         page,
         limit: 12,
@@ -66,7 +69,7 @@ export function LibraryPage() {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, minRating, search, page]);
+  }, [statusFilter, minRating, sortBy, search, page]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -276,6 +279,20 @@ export function LibraryPage() {
               <option value="3">3+ estrelas</option>
               <option value="2">2+ estrelas</option>
               <option value="1">1+ estrela</option>
+            </select>
+
+            <select
+              className="select"
+              aria-label="Ordenar por horas jogadas"
+              value={sortBy}
+              onChange={(e) => {
+                setSortBy(e.target.value as LibrarySortBy);
+                setPage(1);
+              }}
+            >
+              <option value="RECENT">Mais recentes</option>
+              <option value="PLAYTIME_DESC">Mais jogados (horas)</option>
+              <option value="PLAYTIME_ASC">Menos jogados (horas)</option>
             </select>
           </section>
 
