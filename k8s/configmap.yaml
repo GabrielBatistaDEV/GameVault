@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gamevault-config
+  namespace: gamevault
+data:
+  NODE_ENV: "production"
+  PORT: "3000"
+  DB_HOST: "gamevault-postgres"
+  DB_PORT: "5432"
+  DB_NAME: "gamevault_db"
+  DB_SYNCHRONIZE: "true"
+  DB_LOGGING: "false"
+  JWT_EXPIRES_IN: "1d"
+  CORS_ORIGIN: "http://localhost:8080,http://localhost"

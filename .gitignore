@@ -13,6 +13,7 @@ build/
 .env
 .env.local
 .env.*.local
+k8s/secret.yaml
 
 # Test & coverage
 coverage/
